@@ -28,7 +28,7 @@ final class TherapyCommandStatus: ObservableObject {
         func text(now: Date) -> String {
             switch phase {
             case .sending, .sent:
-                if now.timeIntervalSince(startedAt) >= 300 { return "Trio neatsakė – patikrink vaiko telefoną. Komanda dar gali būti pristatyta." }
+                if now.timeIntervalSince(startedAt) >= 300 { return "Trio neatsakė – patikrink Trio telefoną. Komanda dar gali būti pristatyta." }
                 return phase == .sending ? "Siunčiama…" : "Išsiųsta. Laukiama Trio atsakymo…"
             case .applied: return "Trio pritaikė: " + (message ?? "grafikas atnaujintas")
             case .rejected: return "Trio atmetė: " + (message ?? "nežinoma priežastis")

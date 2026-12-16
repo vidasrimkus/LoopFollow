@@ -204,7 +204,7 @@ If any of these contracts changes, `vidasrimkus/Trio` and `t1d-monitor` must cha
 - Secrets: `TEAMID`, `FASTLANE_ISSUER_ID`, `FASTLANE_KEY_ID`, `FASTLANE_KEY`, `GH_PAT`, `MATCH_PASSWORD`
   (values in 1Password only; `MATCH_PASSWORD` is shared with Trio and encrypts `vidasrimkus/Match-Secrets`).
 - Builds only from `main`. "4. Build LoopFollow" also runs on its schedule.
-- Bundle `com.B9R54LY699.LoopFollow` (`app_suffix` empty), App Store Connect app "LoopFollow-Vidas",
+- Bundle `com.B9R54LY699.LoopFollow` (`app_suffix` empty), App Store Connect app (name as in App Store Connect),
   TestFlight internal group "LoopFollow-test" with automatic distribution.
 - Builds so far: 7.1.0 (2) from `5b7e02a`, 7.1.0 (3) from `57b4608`.
 
@@ -226,7 +226,7 @@ Supersedes the CR/ISF notification-only result described above; dosing mode/basa
   return push with matching latest UUID AND command type changes state to “Trio pritaikė” or “Trio atmetė: reason”.
   A late HTTP completion cannot overwrite the device's result. Unrelated, old and duplicate replies are ignored.
 - Latest operation per CR/ISF is persisted in UserDefaults. After five minutes without a reply, show
-  “Trio neatsakė – patikrink vaiko telefoną”; this is unknown, not failure/success. A late matching reply is shown.
+  “Trio neatsakė – patikrink Trio telefoną”; this is unknown, not failure/success. A late matching reply is shown.
   Return pushes are processed on receive, foreground presentation and notification tap. iOS can withhold background
   execution; after force-quit, tapping the actual result notification is needed to process it. No reply is inferred
   from an APNS response or an approximately equal Nightscout hash.
