@@ -6,6 +6,8 @@ import Foundation
 import Testing
 
 @Suite(.serialized)
+// [vidas] Main actor: TherapyProfileManagerTests also changes ProfileManager.shared, and suites run in parallel.
+@MainActor
 struct ScheduledBasalSegmentsTests {
     private let schedule: [ProfileManager.TimeValue<Double>] = [
         .init(timeAsSeconds: 0, value: 0.2),

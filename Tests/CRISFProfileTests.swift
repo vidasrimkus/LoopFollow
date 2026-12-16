@@ -636,6 +636,7 @@ struct TherapyTimeZoneTests {
 /// `ActiveTherapySnapshot.current` reads what the app really keeps: `ProfileManager.shared` after `loadProfile(from:)`.
 /// Serialized; the Storage values `loadProfile` writes and the ProfileManager state are restored afterwards.
 @Suite(.serialized)
+@MainActor // not in parallel with ScheduledBasalSegmentsTests, which also changes ProfileManager.shared
 struct TherapyProfileManagerTests {
     private func profile(units: String, sens: String) throws -> NSProfile {
         let json = """
