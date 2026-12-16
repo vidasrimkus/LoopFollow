@@ -90,12 +90,6 @@ enum BasalActiveMarker {
     }
 }
 
-/// One segment of the `basal_schedule` array Trio accepts (Trio `RemoteBasalSchedule.Segment`).
-struct BasalScheduleSegment: Codable, Equatable {
-    let start: String // "HH:00"
-    let rate: Decimal // U/h
-}
-
 /// Pure rules shared with Trio (vidasrimkus/Trio CUSTOMIZATIONS.md §7): segments, hash, daily total and the
 /// validation Trio repeats. No storage or network here, so all of it is unit-tested.
 enum BasalProfileMath {

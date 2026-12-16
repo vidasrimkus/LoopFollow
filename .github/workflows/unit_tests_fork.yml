@@ -16,18 +16,23 @@ permissions:
 jobs:
   test:
     name: Run Unit Tests
-    runs-on: macos-26
+    # Same runner and Xcode as build_LoopFollow.yml, so green tests say something about the build.
+    runs-on: xcode-27
     steps:
       - name: Select Xcode version
-        run: sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+        run: sudo xcode-select --switch /Applications/Xcode_27.0.app/Contents/Developer
 
       - name: Checkout
         uses: actions/checkout@v5
         with:
           submodules: recursive
 
-      - name: List available simulators
-        run: xcrun simctl list devices available
+      - name: Pick a simulator
+        run: |
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | {os: (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)), d: (.value[] | select(.name | startswith("iPhone")))}] | sort_by(.os) | last | .d.udid')
+          test -n "$UDID" && test "$UDID" != "null"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Test
         run: |
@@ -36,7 +41,7 @@ jobs:
             -workspace LoopFollow.xcworkspace \
             -scheme LoopFollow \
             -only-testing:Tests \
-            -destination "platform=iOS Simulator,name=iPhone 17,OS=26.2" \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
             CODE_SIGNING_ALLOWED=NO \
             | tee xcodebuild-test.log
 
