@@ -34,7 +34,10 @@ extension MainViewController {
         }
         let previousBasalSchedule = profileManager.basalSchedule.map { [Double($0.timeAsSeconds), $0.value] }
         profileManager.loadProfile(from: profileData)
-        Observable.shared.nsProfileLoadedAt.value = Date().timeIntervalSince1970
+        // Not when loadProfile kept the old schedules (active entry unreadable): they must go stale, not look fresh.
+        if profileData.store[profileData.defaultProfile] != nil {
+            Observable.shared.nsProfileLoadedAt.value = Date().timeIntervalSince1970
+        }
         // Gaps between temp basals are filled from the schedule.
         if !basalData.isEmpty,
            profileManager.basalSchedule.map({ [Double($0.timeAsSeconds), $0.value] }) != previousBasalSchedule

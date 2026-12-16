@@ -62,13 +62,13 @@ struct ActiveTherapySnapshot {
 
     /// The same values `current` reads, straight from a Nightscout profile store (units as `ProfileManager` reads
     /// them: "mg/dl" → mg/dL, anything else → mmol/L).
-    init(kind: TherapyKind, store: NSProfile.Store, loadedAt: TimeInterval?) {
+    init(kind: TherapyKind, profile: NSProfile, store: NSProfile.Store, loadedAt: TimeInterval?) {
         let source: [(Double, Double)] = kind == .carbRatio
             ? store.carbratio.map { ($0.timeAsSeconds, $0.value) }
             : store.sens.map { ($0.timeAsSeconds, $0.value) }
         self.init(
             kind: kind, entries: source.map { (seconds: Int($0.0), value: $0.1) },
-            nsMgdl: store.units.lowercased() == "mg/dl", loadedAt: loadedAt
+            nsMgdl: profile.units(of: store).lowercased() == "mg/dl", loadedAt: loadedAt
         )
     }
 

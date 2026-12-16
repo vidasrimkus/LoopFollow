@@ -319,8 +319,8 @@ struct CRISFProfileTests {
          {"time":"22:00","value":11.1,"timeAsSeconds":79200}]
         """)
         let store = try #require(profile.store["default"])
-        let cr = ActiveTherapySnapshot(kind: .carbRatio, store: store, loadedAt: 0)
-        let isf = ActiveTherapySnapshot(kind: .isf, store: store, loadedAt: 0)
+        let cr = ActiveTherapySnapshot(kind: .carbRatio, profile: profile, store: store, loadedAt: 0)
+        let isf = ActiveTherapySnapshot(kind: .isf, profile: profile, store: store, loadedAt: 0)
         #expect(cr.hash == "d0f731e0166dbc52")
         #expect(!isf.nsMgdl && isf.isReconstructed)
         #expect(isf.hash == "2d0d147868c7adf5")
@@ -336,12 +336,12 @@ struct CRISFProfileTests {
         [{"time":"00:00","value":46,"timeAsSeconds":0},{"time":"12:30","value":47,"timeAsSeconds":45000}]
         """)
         let store = try #require(profile.store["default"])
-        let isf = ActiveTherapySnapshot(kind: .isf, store: store, loadedAt: 0)
+        let isf = ActiveTherapySnapshot(kind: .isf, profile: profile, store: store, loadedAt: 0)
         #expect(isf.nsMgdl && !isf.isReconstructed)
         #expect(isf.hash == "4701d2c3453569ad")
         #expect(isf.storedEntries == isf2)
         #expect(isf.displaySlots(mmol: true) == Array(repeating: 26, count: 48))
-        #expect(ActiveTherapySnapshot(kind: .carbRatio, store: store, loadedAt: 0).hash == "d0f731e0166dbc52")
+        #expect(ActiveTherapySnapshot(kind: .carbRatio, profile: profile, store: store, loadedAt: 0).hash == "d0f731e0166dbc52")
     }
 
     @Test("Off-grid or out-of-range Nightscout schedules cannot be saved; received text Unknown after 15 min")
