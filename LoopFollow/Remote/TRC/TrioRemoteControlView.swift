@@ -8,6 +8,7 @@ struct TrioRemoteControlView: View {
     @ObservedObject private var activeOverrideNote = Observable.shared.override
     @ObservedObject private var activeTempTarget = Observable.shared.tempTarget
     @ObservedObject private var dosingMode = Observable.shared.dosingMode
+    @ObservedObject private var remoteCommands = Storage.shared.remoteCommands
     @Environment(\.presentationMode) var presentationMode
 
     /// Which command screen is open. Kept in @State and bound to links placed outside the lazy grid: this view is
@@ -16,34 +17,36 @@ struct TrioRemoteControlView: View {
     @State private var selection: TRCScreen?
 
     enum TRCScreen: Hashable, CaseIterable {
-        case meal, bolus, tempTarget, overrides, dosingMode, basalProfiles, carbRatioProfiles, isfProfiles
+        case meal, bolus, tempTarget, overrides, dosingMode, basalProfiles, carbRatioProfiles, isfProfiles, trioProfiles
     }
 
     var body: some View {
-        NavigationView {
-            VStack {
-                let columns = [
-                    GridItem(.flexible(), spacing: 16),
-                    GridItem(.flexible(), spacing: 16),
-                ]
+        VStack {
+            let columns = [
+                GridItem(.flexible(), spacing: 16),
+                GridItem(.flexible(), spacing: 16),
+            ]
 
-                LazyVGrid(columns: columns, spacing: 16) {
-                    tile("Meal", "fork.knife", .meal)
-                    tile("Bolus", "syringe", .bolus)
-                    tile("Temp Target", "scope", .tempTarget, isActive: activeTempTarget.value != nil)
-                    tile("Overrides", "slider.horizontal.3", .overrides, isActive: activeOverrideNote.value != nil)
-                    tile("Dosing Mode", "dial.medium", .dosingMode, isActive: isNonClosedMode)
-                    tile("Basal Profiles", "chart.bar.xaxis", .basalProfiles)
-                    tile("CR Profiles", "fork.knife.circle", .carbRatioProfiles)
-                    tile("ISF Profiles", "drop.circle", .isfProfiles)
+            LazyVGrid(columns: columns, spacing: 16) {
+                tile("Meal", "fork.knife", .meal)
+                tile("Bolus", "syringe", .bolus)
+                tile("Temp Target", "scope", .tempTarget, isActive: activeTempTarget.value != nil)
+                tile("Overrides", "slider.horizontal.3", .overrides, isActive: activeOverrideNote.value != nil)
+                tile("Dosing Mode", "dial.medium", .dosingMode, isActive: isNonClosedMode)
+                tile("Basal Profiles", "chart.bar.xaxis", .basalProfiles)
+                tile("CR Profiles", "fork.knife.circle", .carbRatioProfiles)
+                tile("ISF Profiles", "drop.circle", .isfProfiles)
+                // Upstream's own profiles: shown only once Trio lists the commands in its profile document.
+                if ProfileRemote.trio.supportsAny(in: remoteCommands.value) {
+                    tile("Profiles", "arrow.triangle.2.circlepath", .trioProfiles)
                 }
-                .padding(.horizontal)
-
-                Spacer()
             }
-            .background(links)
-            .navigationBarTitle("Trio Remote Control", displayMode: .inline)
+            .padding(.horizontal)
+
+            Spacer()
         }
+        .background(links)
+        .navigationBarTitle("Trio Remote Control", displayMode: .inline)
     }
 
     private func tile(_ command: String, _ icon: String, _ screen: TRCScreen, isActive: Bool = false) -> some View {
@@ -75,8 +78,9 @@ struct TrioRemoteControlView: View {
         case .overrides: OverrideView()
         case .dosingMode: DosingModeView()
         case .basalProfiles: BasalProfilesView()
-        case .carbRatioProfiles: TherapyProfilesView(kind: .carbRatio)
-        case .isfProfiles: TherapyProfilesView(kind: .isf)
+        case .carbRatioProfiles: CRISFProfilesView(kind: .carbRatio)
+        case .isfProfiles: CRISFProfilesView(kind: .isf)
+        case .trioProfiles: TherapyProfilesView(remote: .trio)
         }
     }
 

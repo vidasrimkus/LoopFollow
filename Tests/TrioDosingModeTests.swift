@@ -174,10 +174,12 @@ struct TrioDosingModeTests {
         #expect(TrioDosingMode.timestamp(ofDeviceStatus: nil) == nil)
     }
 
-    @Test("Mode row is appended last so existing rows keep their storage index")
-    func infoTypeAppendedLast() {
-        #expect(InfoType.dosingMode.rawValue == InfoType.allCases.count - 1)
+    @Test("Mode row keeps storage index 21, which our phones already store; newer upstream rows follow it")
+    func infoTypeStorageIndex() {
         #expect(InfoType.dbSize.rawValue == 20)
+        #expect(InfoType.dosingMode.rawValue == 21)
+        #expect(InfoType.smoothedBG.rawValue == 22)
+        #expect(InfoType.insulinActivity.rawValue == 23)
         #expect(InfoType.dosingMode.name == "Mode")
     }
 }
